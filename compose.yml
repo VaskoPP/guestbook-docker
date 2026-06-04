@@ -1,8 +1,10 @@
 services:
 
   db:
-    image: mysql:8.0
+    build: ./database
     restart: always
+    ports:
+      - "3307:3306"
     environment:
       MYSQL_ROOT_PASSWORD: rootpass
       MYSQL_DATABASE: guestbook
@@ -36,6 +38,18 @@ services:
       - "80:80"
     depends_on:
       - backend
+
+  phpmyadmin:
+    image: phpmyadmin:latest
+    restart: always
+    ports:
+      - "8081:80"
+    environment:
+      PMA_HOST: db
+      PMA_USER: appuser
+      PMA_PASSWORD: apppass
+    depends_on:
+      - db
 
 volumes:
   db_data:
