@@ -1,108 +1,53 @@
-#  Книга за гости — Docker Compose проект
+# Книга за гости
 
-Просто уеб приложение „Книга за гости", изградено с **HTML/CSS + PHP + MySQL**, контейнеризирано с Docker Compose.
+Просто уеб приложение направено с HTML, PHP и MySQL, пуснато с Docker Compose.
 
----
+## Какво прави приложението
+
+Потребителят въвежда своето име и съобщение през уеб страница. Записите се запазват в база данни и се показват на страницата.
 
 ## Структура на проекта
 
 ```
 taskmanager/
-├── compose.yml          # Docker Compose конфигурация
+├── compose.yml
 ├── frontend/
-│   ├── index.html       # Потребителски интерфейс
-│   ├── style.css        # Стилове
-│   └── Dockerfile       # nginx образ
+│   ├── index.html
+│   ├── style.css
+│   └── Dockerfile
 ├── backend/
-│   ├── entries.php      # REST API (GET / POST)
-│   └── Dockerfile       # PHP + Apache образ
+│   ├── entries.php
+│   └── Dockerfile
 └── database/
-    └── init.sql         # Създаване на таблицата и примерни данни
+    ├── init.sql
+    └── Dockerfile
 ```
 
----
+## Услуги
 
-##  Компоненти
+- **frontend** - nginx сървира HTML страницата на порт 80
+- **backend** - PHP обработва заявките и работи с базата на порт 8080
+- **db** - MySQL пази записите
 
-| Услуга   | Технология     | Порт  | Описание                        |
-|----------|----------------|-------|---------------------------------|
-| frontend | nginx + HTML   | 80    | Статичен UI — форма и записи    |
-| backend  | PHP 8.2 Apache | 8080  | REST API — чете и записва данни |
-| db       | MySQL 8.0      | 3306  | Съхранява записите              |
+## Как се стартира
 
----
-
-## Комуникация между услугите
-
-```
-Браузър  →  frontend (nginx :80)
-                  ↓ fetch()
-           backend (php :8080)
-                  ↓ PDO
-              db (mysql :3306)
-```
-
-- Фронтендът се зарежда в браузъра и прави `fetch()` заявки към `http://localhost:8080`.
-- Бекендът се свързва с базата данни чрез вградения Docker DNS (hostname `db`).
-- MySQL е достъпна само вътре в Docker мрежата — не е изложена навън.
-
----
-
-## Стартиране
-
-### Изисквания
-- [Docker Desktop](https://www.docker.com/products/docker-desktop/) (включва Docker Compose)
-
-### Команди
+Трябва да имаш инсталиран Docker Desktop.
 
 ```bash
-# Клонирай хранилището
 git clone https://github.com/VaskoPP/guestbook-docker.git
 cd guestbook-docker
-
-# Изгради и стартирай всички контейнери
 docker compose up --build -d
-
-# Отвори приложението
-# http://localhost
 ```
 
+След това отвори http://localhost в браузъра.
+
+За да спреш:
 ```bash
-# Спри контейнерите
 docker compose down
-
-# Спри и изтрий данните (volume)
-docker compose down -v
 ```
 
----
+## Docker Hub
 
-##  Docker Hub образи
-
-| Образ         | Docker Hub линк                                      |
-|---------------|------------------------------------------------------|
-| frontend      | `docker pull VaskoPP/guestbook-frontend`      |
-| backend       | `docker pull VaskoPP/guestbook-backend`       |
-
-### Публикуване на образите
-
-```bash
-docker build -t VaskoPP/guestbook-frontend ./frontend
-docker build -t VaskoPP/guestbook-backend  ./backend
-
-docker push VaskoPP/guestbook-frontend
-docker push VaskoPP/guestbook-backend
-```
-
----
-
-##  База данни
-
-Таблица `entries`:
-
-| Колона     | Тип          | Описание              |
-|------------|--------------|-----------------------|
-| id         | INT (PK, AI) | Уникален идентификатор|
-| name       | VARCHAR(100) | Име на посетителя     |
-| message    | TEXT         | Съобщение             |
-| created_at | DATETIME     | Дата и час            |
+- https://hub.docker.com/r/vasko321/guestbook-frontend
+- https://hub.docker.com/r/vasko321/guestbook-backend
+- https://hub.docker.com/r/vasko321/guestbook-db
